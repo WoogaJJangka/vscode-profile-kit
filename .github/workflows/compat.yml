@@ -79,7 +79,8 @@ jobs:
         shell: bash
         run: |
           curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL -o vscode.zip "https://update.code.visualstudio.com/${{ matrix.version }}/win32-x64-archive/${{ matrix.quality }}"
-          mkdir vscode && unzip -q vscode.zip -d vscode
+          # Windows' own tar (bsdtar) reads zip files: the unzip of Git Bash is gone from the runner images since 2026-12-07
+          mkdir vscode && "$SYSTEMROOT/System32/tar.exe" -xf vscode.zip -C vscode
           app=$(find vscode -maxdepth 3 -type d -path '*/resources/app' | head -1)
           cli=vscode/bin/code.cmd; [ -f "$cli" ] || cli=vscode/bin/code-insiders.cmd
           echo "CODE_CLI=$(cygpath -w "$PWD/$cli")" >> "$GITHUB_ENV"
