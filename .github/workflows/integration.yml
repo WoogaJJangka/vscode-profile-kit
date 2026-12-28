@@ -68,7 +68,8 @@ jobs:
         shell: bash
         run: |
           curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL -o vscode.zip "https://update.code.visualstudio.com/latest/win32-x64-archive/stable"
-          mkdir -p .vscode-test/vscode && unzip -q vscode.zip -d .vscode-test/vscode
+          # Windows' own tar (bsdtar) reads zip files: the unzip of Git Bash is gone from the runner images since 2026-12-07
+          mkdir -p .vscode-test/vscode && "$SYSTEMROOT/System32/tar.exe" -xf vscode.zip -C .vscode-test/vscode
 
       - name: Run the checks (Linux)
         if: runner.os == 'Linux'
